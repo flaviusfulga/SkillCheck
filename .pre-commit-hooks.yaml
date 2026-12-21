@@ -1,0 +1,7 @@
+- id: skillcheck
+  name: skillcheck
+  description: Lint and security-scan Agent Skills (SKILL.md)
+  entry: skillcheck
+  language: python
+  files: (^|/)SKILL\.md$|(^|/)skills/
+  pass_filenames: false
