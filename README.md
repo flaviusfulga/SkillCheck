@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: flaviusfulga/skillcheck@v0.1.0
+      - uses: flaviusfulga/skillcheck@v0.1.1
         with:
           path: skills
           fail-on: error
@@ -98,7 +98,7 @@ Findings show up inline on the PR diff and in the Security tab. A score table la
 ```yaml
 repos:
   - repo: https://github.com/flaviusfulga/skillcheck
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: skillcheck
 ```

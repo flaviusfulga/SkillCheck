@@ -1,4 +1,4 @@
-name: "skillcheck"
+name: "SkillCheck Agent Skills Scanner"
 description: "Lint, security-scan and context-budget Agent Skills (SKILL.md) in your repo"
 branding:
   icon: "shield"
