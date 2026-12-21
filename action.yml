@@ -1,0 +1,37 @@
+name: "skillcheck"
+description: "Lint, security-scan and context-budget Agent Skills (SKILL.md) in your repo"
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  path:
+    description: "Folder with skills"
+    default: "."
+  fail-on:
+    description: "error | warning | never"
+    default: "error"
+  min-score:
+    description: "Fail if any skill scores below this"
+    default: "0"
+  sarif:
+    description: "Upload findings to GitHub code scanning"
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install "${{ github.action_path }}"
+    - shell: bash
+      run: |
+        skillcheck "${{ inputs.path }}" -f markdown --fail-on never >> "$GITHUB_STEP_SUMMARY"
+        skillcheck "${{ inputs.path }}" -f sarif -o skillcheck.sarif --fail-on never
+    - if: inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: skillcheck.sarif
+        category: skillcheck
+    - shell: bash
+      run: skillcheck "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --min-score "${{ inputs.min-score }}"
