@@ -35,6 +35,20 @@ plugin marketplaces collect tens of thousands of stars a month. Three problems g
 
 skillcheck catches all three in under a second.
 
+## What it found in popular skill repos
+
+We ran skillcheck v0.2.0 on 450 skills from 6 of the most-starred skill repositories on GitHub (December 2026):
+
+| Finding | Number |
+|---|---|
+| Skills scanned | 450 |
+| Always-loaded context of one 310-skill collection | ~32,000 tokens per session |
+| Skills whose body exceeds 5,000 tokens | 50 |
+| Skills with spec errors (bad name, description over 1024 chars, broken links) | 36 |
+| Skills whose triggers overlap another skill | 8 |
+
+Install a big collection and a sixth of a 200k context window is gone before you type.
+
 ## Install
 
 ```bash
@@ -84,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: flaviusfulga/skillcheck@v0.1.1
+      - uses: flaviusfulga/skillcheck@v0.2.0
         with:
           path: skills
           fail-on: error
@@ -98,7 +112,7 @@ Findings show up inline on the PR diff and in the Security tab. A score table la
 ```yaml
 repos:
   - repo: https://github.com/flaviusfulga/skillcheck
-    rev: v0.1.1
+    rev: v0.2.0
     hooks:
       - id: skillcheck
 ```
