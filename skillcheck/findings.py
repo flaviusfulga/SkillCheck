@@ -14,6 +14,7 @@ class Finding:
     file: str = "SKILL.md"
     line: int | None = None
     fix: str | None = None
+    count: int = 1
 
     def to_dict(self) -> dict:
-        return {k: v for k, v in asdict(self).items() if v is not None}
+        return {k: v for k, v in asdict(self).items() if v is not None and k != "count"}
