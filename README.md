@@ -57,6 +57,10 @@ pip install git+https://github.com/flaviusfulga/skillcheck
 python -m skillcheck path/to/skills
 ```
 
+## Use it as a skill
+
+The repo ships its own skill in `skills/skillcheck/`. Copy it to `~/.claude/skills/skillcheck` (or your agent's skills folder). Then ask your agent "is this skill safe to install?" and it runs the scan, reports the grade and waits for your yes.
+
 ## Usage
 
 ```bash
