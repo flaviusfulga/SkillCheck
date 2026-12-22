@@ -27,8 +27,8 @@ Skills are the fastest-growing thing on GitHub right now. Skill collections, ski
 plugin marketplaces collect tens of thousands of stars a month. Three problems grow with them:
 
 1. **Trust.** A skill runs with your agent's permissions. Nobody reads 88 skills before running
-   `cp -r skills/ ~/.claude/skills`. A single `curl | bash`, a read of `~/.ssh` or a zero-width
-   "ignore previous instructions" is enough.
+   `cp -r skills/ ~/.claude/skills`. One line that pipes a remote script into a shell, reads your SSH keys
+   or hides an instruction in zero-width characters is enough.
 2. **Context cost.** Every installed skill puts its description into every session. Every
    triggered skill loads its whole body. Bloated skills eat the context your real work needs.
 3. **Wrong triggers.** Two skills with near-identical descriptions make the agent pick at random.
@@ -82,7 +82,7 @@ Add `skillcheck: ignore` on a line to silence a security rule for that line.
 | Category | Rules | Examples |
 |---|---|---|
 | Spec | SC001 to SC011 | Missing frontmatter, name not kebab-case or over 64 chars, reserved words, description over 1024 chars or with `<` `>`, links to files that do not exist |
-| Security | SEC001 to SEC011 | `curl \| bash`, `rm -rf ~`, reads of `~/.ssh` / `~/.aws`, base64 then exec, prompt-injection phrases, env exfiltration, raw-IP calls, `verify=False`, hard-coded keys, `--dangerously-skip-permissions`, invisible Unicode |
+| Security | SEC001 to SEC011 | Remote scripts piped into a shell, destructive deletes, reads of SSH or cloud credentials, decoded-then-executed payloads, prompt-injection phrasing, env exfiltration, raw-IP calls, disabled TLS checks, hard-coded keys, auto-approve flags, invisible Unicode |
 | Context | CTX001 to CTX004 | Body over 5k tokens or 500 lines, description over 200 tokens, large body with no `references/` |
 | Quality | QLT001 to QLT004 | Description too short, no "use when" clause, vague opener, long body without headings |
 | Collision | COL001 | Two skills whose descriptions overlap above the threshold (Jaccard, default 45%) |
