@@ -49,7 +49,7 @@ def check(skill: Skill) -> list[Finding]:
     for lineno, line in enumerate(skill.body.splitlines(), start=skill.body_offset):
         for m in LINK_RE.finditer(line):
             target = m.group(1) or m.group(2)
-            if re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+            if re.match(r"^[a-z]+://", target) or target.startswith("mailto:") or not re.search(r"[./]", target):
                 continue
             if not (skill.path / target).exists():
                 out.append(Finding("SC011", "error", "spec", f"Referenced file '{target}' does not exist",
