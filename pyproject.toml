@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skillcheck"
-version = "0.2.0"
+version = "0.3.0"
 description = "Lint, security-scan and context-budget Agent Skills (SKILL.md) before you install them."
 readme = "README.md"
 license = { text = "MIT" }

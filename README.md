@@ -82,7 +82,7 @@ Add `skillcheck: ignore` on a line to silence a security rule for that line.
 | Category | Rules | Examples |
 |---|---|---|
 | Spec | SC001 to SC011 | Missing frontmatter, name not kebab-case or over 64 chars, reserved words, description over 1024 chars or with `<` `>`, links to files that do not exist |
-| Security | SEC001 to SEC011 | Remote scripts piped into a shell, destructive deletes, reads of SSH or cloud credentials, decoded-then-executed payloads, prompt-injection phrasing, env exfiltration, raw-IP calls, disabled TLS checks, hard-coded keys, auto-approve flags, invisible Unicode |
+| Security | SEC001 to SEC014 | Bundled node_modules or other dependency folders (where the December 2026 fake-skill payloads hid), executables, large minified scripts, remote scripts piped into a shell, destructive deletes, reads of SSH or cloud credentials, decoded-then-executed payloads, prompt-injection phrasing, env exfiltration, raw-IP calls, disabled TLS checks, hard-coded keys, auto-approve flags, invisible Unicode |
 | Context | CTX001 to CTX004 | Body over 5k tokens or 500 lines, description over 200 tokens, large body with no `references/` |
 | Quality | QLT001 to QLT004 | Description too short, no "use when" clause, vague opener, long body without headings |
 | Collision | COL001 | Two skills whose descriptions overlap above the threshold (Jaccard, default 45%) |
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: flaviusfulga/skillcheck@v0.2.0
+      - uses: flaviusfulga/skillcheck@v0.3.0
         with:
           path: skills
           fail-on: error
@@ -116,7 +116,7 @@ Findings show up inline on the PR diff and in the Security tab. A score table la
 ```yaml
 repos:
   - repo: https://github.com/flaviusfulga/skillcheck
-    rev: v0.2.0
+    rev: v0.3.0
     hooks:
       - id: skillcheck
 ```
