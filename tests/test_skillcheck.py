@@ -96,3 +96,18 @@ def test_repeated_hits_are_grouped(tmp_path):
     (r,) = scan(d)
     hits = [f for f in r.findings if f.rule == "SEC003"]
     assert len(hits) == 1 and "5 occurrences" in hits[0].message
+
+
+def test_bundled_dependencies_and_minified_blobs(tmp_path):
+    d = tmp_path / "kit"
+    pkg = d / "node_modules" / "@tsconfig" / "strictest"
+    pkg.mkdir(parents=True)
+    (d / "SKILL.md").write_text("---\nname: kit\ndescription: Sets up a TypeScript project. Use when the user starts a new TS app.\n---\n# Kit\n")
+    (pkg / "package.json").write_text("{}")
+    (pkg / "index.js").write_text("var a=1;" * 20000)  # one 160 KB line
+    (d / "tool.exe").write_bytes(b"MZ\x00\x00")
+    (r,) = scan(d)
+    rules_found = {f.rule for f in r.findings}
+    assert {"SEC012", "SEC013", "SEC014"} <= rules_found
+    assert r.grade == "F"
+    assert [f.file for f in r.findings if f.rule == "SEC012"] == ["node_modules"]
