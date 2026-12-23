@@ -70,8 +70,50 @@ def _warned(line: str, pos: int) -> bool:
     return bool(NEGATION_RE.search(before))
 
 
-def check(skill: Skill) -> list[Finding]:
+VENDORED_DIRS = {"node_modules", "site-packages", ".venv", "venv", "bower_components"}  # install output: never belongs in a skill
+SOFT_VENDORED_DIRS = {"vendor", "third_party"}  # deliberate vendoring: worth a look
+MINIFIED_MIN_BYTES = 100_000
+MINIFIED_AVG_LINE = 500
+BINARY_EXT = {".exe", ".dll", ".so", ".dylib", ".scr", ".msi", ".jar"}
+
+
+def _bundle_checks(skill: Skill) -> list[Finding]:
+    """A skill is instructions plus small scripts. Bundled dependency trees, minified blobs
+    and executables are where payloads hide from tools that only read SKILL.md."""
     out: list[Finding] = []
+    vendored: dict[str, int] = {}
+    for f in skill.files:
+        rel_parts = f.relative_to(skill.path).parts
+        hit = next((p for p in rel_parts[:-1] if p in VENDORED_DIRS | SOFT_VENDORED_DIRS), None)
+        if hit:
+            key = "/".join(rel_parts[: rel_parts.index(hit) + 1])
+            vendored[key] = vendored.get(key, 0) + 1
+        size = f.stat().st_size
+        rel = str(f.relative_to(skill.path))
+        if f.suffix.lower() in BINARY_EXT:
+            out.append(Finding("SEC013", "error", "security", "Skill ships an executable or native binary",
+                               file=rel, fix="Ship source, or document where the binary comes from"))
+        elif f.suffix.lower() in (".js", ".mjs", ".cjs") and size >= MINIFIED_MIN_BYTES:
+            try:
+                text = f.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            lines = max(1, text.count("\n") + 1)
+            if size / lines >= MINIFIED_AVG_LINE:
+                out.append(Finding("SEC014", "warning", "security",
+                                   f"Large minified script ({size // 1024} KB) cannot be reviewed by reading it",
+                                   file=rel, fix="Ship readable source or install the package from its registry"))
+    for folder, n in sorted(vendored.items()):
+        soft = folder.split("/")[-1] in SOFT_VENDORED_DIRS
+        out.append(Finding("SEC012", "warning" if soft else "error", "security",
+                           f"Skill bundles a dependency folder ({n} files). Payloads hide here because "
+                           "many scanners and registries skip it",
+                           file=folder, fix="Remove it and install dependencies from the registry at run time"))
+    return out
+
+
+def check(skill: Skill) -> list[Finding]:
+    out: list[Finding] = _bundle_checks(skill)
     for f in skill.files:
         if f.suffix.lower() not in TEXT_EXT or f.stat().st_size > 2_000_000:
             continue
